@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run unit tests
+        run: python -m pytest -v
+      - name: Fast CPU smoke benchmark
+        run: python -c "from src.fdm_solver import solve_1d_crank_nicolson; from src.analytical import exact_1d_heat, relative_l2_error; x, t, u = solve_1d_crank_nicolson(nx=21, nt=40, alpha=0.1, t_final=1.0); assert relative_l2_error(u[-1], exact_1d_heat(x, t[-1], alpha=0.1)) < 1e-2"

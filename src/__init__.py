@@ -1,0 +1,1 @@
+"""Core solvers and neural network models for pinn-vs-fdm."""
